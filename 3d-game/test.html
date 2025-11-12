@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <div style="color: red; font-size: 24px; padding: 20px;">
+        Если видишь этот текст - страница загрузилась
+    </div>
+    
+    <script src="three.min.js"></script>
+    <script>
+        console.log('Проверка Three.js...');
+        if (typeof THREE === 'undefined') {
+            document.body.innerHTML += '<div style="color: red;">❌ THREE не найден!</div>';
+        } else {
+            document.body.innerHTML += '<div style="color: green;">✅ THREE загружен! Версия: ' + THREE.REVISION + '</div>';
+            
+            // Пробуем создать сцену
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xff0000); // Красный фон
+            document.body.innerHTML += '<div style="color: green;">✅ Сцена создана!</div>';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест движения персонажа</title>
+    <style>body { margin: 0; } canvas { display: block; }</style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="character.js"></script>
+    <script>
+        console.log('🔧 Тест движения персонажа...');
+        
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // ЯРКОЕ ОСВЕЩЕНИЕ
+        const light = new THREE.AmbientLight(0xffffff, 1.0);
+        scene.add(light);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+        dirLight.position.set(10, 20, 10);
+        scene.add(dirLight);
+
+        // ЗЕМЛЯ С СЕТКОЙ (чтобы видеть движение)
+        const ground = new THREE.Mesh(
+            new THREE.PlaneGeometry(50, 50),
+            new THREE.MeshPhongMaterial({ 
+                color: 0x2ecc71,
+                side: THREE.DoubleSide
+            })
+        );
+        ground.rotation.x = Math.PI / 2;
+        ground.position.y = -0.1;
+        scene.add(ground);
+
+        // СЕТКА ДЛЯ ОРИЕНТАЦИИ
+        const gridHelper = new THREE.GridHelper(50, 50, 0x000000, 0x000000);
+        gridHelper.position.y = 0.01;
+        scene.add(gridHelper);
+
+        // Физика
+        const physics = {
+            objects: [],
+            addObject: function(obj) { this.objects.push(obj); },
+            update: function() {
+                for (let obj of this.objects) {
+                    if (obj.velocity) {
+                        obj.position.x += obj.velocity.x;
+                        obj.position.z += obj.velocity.z;
+                        obj.velocity.x *= 0.9;
+                        obj.velocity.z *= 0.9;
+                    }
+                }
+            }
+        };
+
+        // Создаем персонажа
+        const character = createCharacter(physics);
+        scene.add(character.group);
+        console.log('✅ Персонаж создан');
+
+        // Управление
+        const keys = {};
+        let isWalking = false;
+        let walkCycle = 0;
+        
+        document.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (e.code === 'Space') {
+                character.group.position.y += 1; // Простой "прыжок" для теста
+            }
+        });
+        document.addEventListener('keyup', (e) => keys[e.code] = false);
+
+        function updateMovement(deltaTime) {
+            let moved = false;
+            
+            if (keys['KeyW']) { 
+                character.group.position.z -= 0.1; 
+                character.group.rotation.y = 0;
+                moved = true;
+            }
+            if (keys['KeyS']) { 
+                character.group.position.z += 0.1; 
+                character.group.rotation.y = Math.PI;
+                moved = true;
+            }
+            if (keys['KeyA']) { 
+                character.group.position.x -= 0.1; 
+                character.group.rotation.y = Math.PI / 2;
+                moved = true;
+            }
+            if (keys['KeyD']) { 
+                character.group.position.x += 0.1; 
+                character.group.rotation.y = -Math.PI / 2;
+                moved = true;
+            }
+            
+            // Анимация ходьбы
+            if (moved) {
+                walkCycle += deltaTime * 8;
+                character.leftArm.rotation.x = Math.sin(walkCycle) * 0.5;
+                character.rightArm.rotation.x = Math.sin(walkCycle + Math.PI) * 0.5;
+                character.leftLeg.rotation.x = Math.sin(walkCycle + Math.PI) * 0.4;
+                character.rightLeg.rotation.x = Math.sin(walkCycle) * 0.4;
+            } else {
+                // Плавный возврат в исходное положение
+                character.leftArm.rotation.x *= 0.9;
+                character.rightArm.rotation.x *= 0.9;
+                character.leftLeg.rotation.x *= 0.9;
+                character.rightLeg.rotation.x *= 0.9;
+            }
+        }
+
+        camera.position.set(0, 5, 10);
+        const clock = new THREE.Clock();
+
+        function animate() {
+            const deltaTime = Math.min(clock.getDelta(), 0.1);
+            requestAnimationFrame(animate);
+            
+            updateMovement(deltaTime);
+            physics.update();
+            
+            // Камера следует за персонажем
+            camera.position.x = character.group.position.x;
+            camera.position.z = character.group.position.z + 10;
+            camera.lookAt(character.group.position.x, 1, character.group.position.z);
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        console.log('🎮 Управление:');
+        console.log('WASD - движение');
+        console.log('Пробел - "прыжок"');
+        console.log('Сетка помогает видеть движение');
+    </script>
+</body>
+</html>

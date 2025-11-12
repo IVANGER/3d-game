@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест секторов</title>
+    <style>body { margin: 0; } canvas { display: block; }</style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="sector-loader.js"></script>
+    <script>
+        console.log('🔧 Тест секторов...');
+        
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // Освещение
+        const light = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(light);
+
+        // Земля
+        const ground = new THREE.Mesh(
+            new THREE.PlaneGeometry(100, 100),
+            new THREE.MeshPhongMaterial({ color: 0x3d9970, side: THREE.DoubleSide })
+        );
+        ground.rotation.x = Math.PI / 2;
+        scene.add(ground);
+
+        // Пробуем создать простой сектор
+        const physics = { objects: [], addObject: () => {} };
+        const loader = new SectorLoader(scene, physics);
+        
+        // Создаем тестовое дерево вручную
+        const tree = loader.createTree();
+        tree.position.set(0, 0, 0);
+        scene.add(tree);
+        console.log('✅ Дерево создано:', tree);
+
+        camera.position.set(0, 10, 10);
+        camera.lookAt(0, 0, 0);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
